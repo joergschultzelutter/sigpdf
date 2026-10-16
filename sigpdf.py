@@ -432,7 +432,7 @@ def add_watermark(
             flush=True,
         )
 
-    writer.compress_identical_objects(remove_identicals=True, remove_duplicates=True)
+    writer.compress_identical_objects(remove_duplicates=True)
 
     print()
 
