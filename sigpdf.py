@@ -364,7 +364,7 @@ def build_permissions(
 
     Returns
     ==========
-    permissions: dict
+    permissions: UserAccessPermissions
 
     """
 
@@ -410,7 +410,6 @@ def add_watermark(
     total_pages = len(reader.pages)
 
     for page_number, page in enumerate(reader.pages, start=1):
-
         width = float(page.mediabox.width)
         height = float(page.mediabox.height)
 
@@ -422,12 +421,15 @@ def add_watermark(
             opacity=opacity,
         )
 
-        page.merge_page(watermark)
+        # 1. Attach the page to the writer first
         writer_page = writer.add_page(page)
+
+        # 2. Merge onto the writer-owned page (not the reader's page)
+        writer_page.merge_page(watermark)
         writer_page.compress_content_streams()
 
         print(
-            f"\rProcessing page " f"{page_number} of {total_pages}...",
+            f"\rProcessing page {page_number} of {total_pages}...",
             end="",
             flush=True,
         )
@@ -441,7 +443,6 @@ def add_watermark(
         metadata = {
             key: value for key, value in reader.metadata.items() if value is not None
         }
-
         writer.add_metadata(metadata)
 
     # Create permission set
@@ -452,7 +453,6 @@ def add_watermark(
     )
 
     # AES-256 encryption
-    #
     # user_password can be empty.
     writer.encrypt(
         user_password=user_password,
@@ -463,7 +463,6 @@ def add_watermark(
 
     with open(output_pdf, "wb") as f:
         writer.write(f)
-
 
 def main():
 
